@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinical Interop Hub · Inicio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237a4dff'/%3E%3Cstop offset='.6' stop-color='%23ff4fa3'/%3E%3Cstop offset='1' stop-color='%23ff8a3d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M24 3l18 10.5v21L24 45 6 34.5v-21z' fill='url(%23g)'/%3E%3Cpath d='M10 25h8l3-9 5 16 4-11 2 4h6' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/fonts.css">
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f4f1ff; --surface: #fdfbff; --ink: #15112e; --ink2: #55507a; --muted: #8a85ad;
+    --grid: #e6e1f7; --axis: #cfc8ea; --ring: rgba(60,30,140,.14); --wash: rgba(90,50,200,.07);
+    --c1: #7a4dff; --c2: #e8590c; --c3: #0c9a8f; --accent: #6a3df0; --accent-ink: #fff;
+    --good: #00704a; --bad: #b32d2d; --code-bg: #f0ecff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0b0c1d; --surface: #14162b; --ink: #efedff; --ink2: #bab7dc; --muted: #8683b0;
+      --grid: #262a4c; --axis: #363b68; --ring: rgba(255,255,255,.10); --wash: rgba(160,140,255,.10);
+      --accent: #9b7bff; --accent-ink: #12082e; --good: #3ddc9a; --bad: #f08080; --code-bg: #0f1124;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; color: var(--ink); font: 15px/1.55 var(--font-body); -webkit-font-smoothing: antialiased;
+    background: radial-gradient(1000px 460px at 90% -160px, rgba(122,77,255,.22), transparent 70%), radial-gradient(760px 400px at -5% -120px, rgba(255,79,163,.14), transparent 70%), var(--page); background-repeat: no-repeat; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 4px; z-index: 20; background: linear-gradient(90deg, #7a4dff, #ff4fa3 55%, #ff8a3d); }
+  a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  h1, h2, h3 { font-family: var(--font-head); letter-spacing: -.015em; margin: 0; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 0 8px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-head); font-weight: 700; font-size: 17px; }
+  .brand b { background: linear-gradient(90deg, var(--c1), #ff4fa3); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  nav { display: flex; gap: 20px; font-size: 14px; font-weight: 500; }
+  nav a { color: var(--ink2); } nav a:hover { color: var(--ink); text-decoration: none; }
+
+  .hero { padding: 40px 0 28px; max-width: 760px; }
+  .eyebrow { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); background: var(--wash); border-radius: 99px; padding: 4px 12px; margin-bottom: 14px; }
+  h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; font-weight: 800; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, var(--c1), #ff4fa3 60%, #ff8a3d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { font-size: 17px; color: var(--ink2); margin: 14px 0 0; }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+
+  .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--axis); border-radius: 10px; padding: 9px 16px; font-weight: 500; text-decoration: none; color: var(--ink); }
+  .btn:hover:not(:disabled) { background: var(--wash); text-decoration: none; }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn.primary { background: linear-gradient(135deg, #6a3df0, #c2338a); border-color: transparent; color: #fff; font-weight: 600; }
+  .btn.primary:hover:not(:disabled) { background: linear-gradient(135deg, #6a3df0, #c2338a); filter: brightness(1.1); }
+  .btn.small { padding: 6px 12px; font-size: 13px; }
+
+  .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 10px; margin: 8px 0 14px; }
+  .node { background: var(--surface); border: 1px solid var(--ring); border-radius: 14px; padding: 14px 16px; }
+  .node h3 { font-size: 15px; margin-bottom: 2px; } .node p { margin: 0; font-size: 13px; color: var(--ink2); }
+  .node .tag { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; margin-bottom: 8px; color: #fff; }
+  .node.hub { border: 2px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(135deg, #7a4dff, #ff4fa3, #ff8a3d) border-box; }
+  .arrow { color: var(--muted); font-size: 22px; text-align: center; }
+  .caption { color: var(--ink2); font-size: 13px; margin: 0 0 6px; }
+
+  section { padding: 26px 0 6px; }
+  .sec-head { margin-bottom: 14px; } .sec-head h2 { font-size: 24px; font-weight: 800; } .sec-head p { color: var(--ink2); margin: 4px 0 0; }
+
+  .status { display: grid; grid-template-columns: repeat(5, 1fr) auto; gap: 10px; align-items: stretch; }
+  .stat { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 10px 14px; }
+  .stat b { display: block; font-family: var(--font-head); font-size: 24px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; color: var(--ink2); }
+  .reset { align-self: center; }
+
+  .steps { display: grid; gap: 14px; }
+  .step { background: var(--surface); border: 1px solid var(--ring); border-radius: 16px; padding: 18px 20px; display: grid; grid-template-columns: 44px 1fr; gap: 4px 16px; }
+  .step .n { grid-row: 1 / span 3; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-family: var(--font-head); font-weight: 800; font-size: 20px; color: #fff; background: linear-gradient(135deg, #6a3df0, #c2338a); }
+  .step.done .n { background: var(--good); font-size: 0; } .step.done .n::after { content: "✓"; font-size: 22px; }
+  .step h3 { font-size: 18px; }
+  .step .why { color: var(--ink2); margin: 2px 0 0; }
+  .inside { font-size: 13px; color: var(--ink2); background: var(--wash); border-radius: 10px; padding: 8px 12px; margin: 10px 0 0; }
+  .inside b { color: var(--ink); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .msg { font-size: 13px; color: var(--ink2); } .msg.ok { color: var(--good); font-weight: 600; } .msg.err { color: var(--bad); font-weight: 600; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .split label { font-size: 12px; font-weight: 600; color: var(--ink2); display: block; margin-bottom: 4px; }
+  textarea, pre { width: 100%; height: 190px; margin: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--axis); background: var(--code-bg); color: var(--ink); font: 12px/1.55 var(--font-mono); overflow: auto; white-space: pre; resize: vertical; }
+  pre { white-space: pre-wrap; word-break: break-word; }
+  #mllpAck, #mllp pre { min-height: 0; height: auto; max-height: 160px; overflow: auto; }
+  .step > * { min-width: 0; } select { max-width: 100%; }
+  select { font: inherit; background: var(--page); color: var(--ink); border: 1px solid var(--axis); border-radius: 8px; padding: 6px 8px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .chip { font-size: 12px; font-weight: 600; background: var(--wash); border-radius: 99px; padding: 2px 10px; }
+
+  .gloss { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .gloss .card { background: var(--surface); border: 1px solid var(--ring); border-radius: 14px; padding: 16px 18px; }
+  .gloss h3 { font-size: 16px; margin-bottom: 4px; } .gloss .card p { margin: 0 0 8px; color: var(--ink2); font-size: 14px; }
+  .gloss code { display: block; font: 11.5px/1.5 var(--font-mono); background: var(--code-bg); border-radius: 8px; padding: 8px 10px; overflow: auto; white-space: pre; }
+  .faq details { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; }
+  .faq summary { cursor: pointer; font-weight: 600; } .faq p { color: var(--ink2); margin: 8px 0 0; }
+  .tech { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tech span { background: var(--surface); border: 1px solid var(--ring); border-radius: 99px; padding: 4px 14px; font-size: 13px; font-weight: 500; }
+  footer { color: var(--ink2); font-size: 13px; padding: 30px 0 40px; }
+  footer b { color: var(--ink); }
+
+  .tblwrap { overflow-x: auto; margin: 12px 0; } table.mt { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.mt th, table.mt td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line, rgba(128,128,128,.25)); white-space: nowrap; }
+  .code-AA { color: var(--ok, #0c9a8f); font-weight: 700; } .code-AR, .code-AE { color: #e8590c; font-weight: 700; }
+  @media (max-width: 860px) {
+    .flow { grid-template-columns: 1fr; } .arrow { transform: rotate(90deg); }
+    .status { grid-template-columns: repeat(2, 1fr); } .split, .gloss { grid-template-columns: 1fr; }
+    nav { gap: 14px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a4dff"/><stop offset=".6" stop-color="#ff4fa3"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="url(#hg)"/><path d="M10 25h8l3-9 5 16 4-11 2 4h6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Clinical <b>Interop Hub</b></span>
+    </div>
+    <nav aria-label="Principal">
+      <a href="#probar">Probar</a><a href="#mllp">Receptor HL7</a><a href="/viewer">Visor DICOM</a><a href="/dashboard">Dashboard</a><a href="/docs" target="_blank" rel="noopener">API</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <span class="eyebrow">Proyecto educativo · datos ficticios</span>
+    <h1>Haz que los sistemas de un hospital <em>se entiendan entre sí</em></h1>
+    <p class="lead">Un hospital guarda mensajes, resultados e imágenes en sistemas distintos. Este hub los traduce a un solo idioma (FHIR), los conecta al mismo paciente y los muestra en un visor de imágenes y un dashboard.</p>
+    <div class="cta"><a class="btn primary" href="#probar">Probarlo en 4 pasos ↓</a><a class="btn" href="/dashboard">Ver el dashboard</a></div>
+  </div>
+
+  <p class="caption">Así viaja la información:</p>
+  <div class="flow" aria-label="Diagrama del flujo de datos">
+    <div class="node"><span class="tag" style="background:var(--c2)">HL7 v2</span><h3>Mensajes</h3><p>Ingresos y resultados de laboratorio, en texto plano.</p><span class="tag" style="background:var(--c3);margin-top:10px">DICOM</span><h3>Imágenes</h3><p>Radiografías y TC con los datos del paciente.</p></div>
+    <div class="arrow" aria-hidden="true">➜</div>
+    <div class="node hub"><h3>Hub · traduce a FHIR</h3><p>Valida, evita pacientes duplicados y guarda todo junto, enlazado al mismo paciente.</p></div>
+    <div class="arrow" aria-hidden="true">➜</div>
+    <div class="node"><h3>Visor de imágenes</h3><p>Ver cortes, brillo y mediciones.</p><h3 style="margin-top:10px">Dashboard</h3><p>Espera en urgencias, ocupación, reingresos.</p></div>
+  </div>
+
+  <section id="probar">
+    <div class="sec-head"><h2>Pruébalo tú mismo</h2><p>Sigue los pasos en orden. Cada botón hace algo real en el hub.</p></div>
+
+    <div class="status" id="status" aria-live="polite">
+      <div class="stat"><b data-k="Patient">0</b><span>Pacientes</span></div>
+      <div class="stat"><b data-k="Encounter">0</b><span>Atenciones</span></div>
+      <div class="stat"><b data-k="Observation">0</b><span>Observaciones</span></div>
+      <div class="stat"><b data-k="Condition">0</b><span>Diagnósticos</span></div>
+      <div class="stat"><b data-k="ImagingStudy">0</b><span>Estudios de imagen</span></div>
+      <button class="btn small reset" id="reset" type="button">Reiniciar todo</button>
+    </div>
+
+    <div class="steps" style="margin-top:14px">
+      <article class="step" id="st1">
+        <div class="n">1</div>
+        <h3>Cargar imágenes médicas de ejemplo</h3>
+        <p class="why">Sube radiografías y cortes de TC y resonancia. Incluye imágenes ficticias y archivos públicos anonimizados de la librería pydicom.</p>
+        <div>
+          <p class="inside"><b>Qué pasa por dentro:</b> el hub lee cada archivo DICOM, saca el paciente y el estudio, y crea fichas FHIR (Patient e ImagingStudy).</p>
+          <div class="actions"><button class="btn primary" id="b1" type="button">Cargar imágenes</button><a class="btn" href="/viewer">Abrir el visor →</a><span class="msg" id="m1"></span></div>
+        </div>
+      </article>
+
+      <article class="step" id="st2">
+        <div class="n">2</div>
+        <h3>Convertir un mensaje HL7 a FHIR</h3>
+        <p class="why">A la izquierda, un mensaje como los que envían los sistemas hospitalarios. A la derecha, el mismo dato ya traducido.</p>
+        <div>
+          <div class="actions" style="margin-top:6px"><label for="sample" class="msg">Mensaje de ejemplo:</label><select id="sample"></select></div>
+          <div class="split">
+            <div><label for="hl7">HL7 v2 (puedes editarlo)</label><textarea id="hl7" spellcheck="false"></textarea></div>
+            <div><label>Resultado en FHIR</label><div class="chips" id="chips2"></div><pre id="out2">Aquí aparecerá el resultado.</pre></div>
+          </div>
+          <p class="inside"><b>Qué pasa por dentro:</b> cada línea del mensaje (PID = paciente, PV1 = atención, OBX = resultado) se convierte en una ficha FHIR. Si el paciente ya existe —por ejemplo el de la imagen del paso 1— se reutiliza, sin duplicarlo.</p>
+          <div class="actions"><button class="btn primary" id="b2" type="button">Convertir y guardar</button><span class="msg" id="m2"></span></div>
+        </div>
+      </article>
+
+      <article class="step" id="st3">
+        <div class="n">3</div>
+        <h3>Ver que todo quedó conectado</h3>
+        <p class="why">En el visor, abre un estudio y entra a la pestaña <b>FHIR</b>: verás todo lo que el hub sabe de ese paciente, tanto del mensaje como de la imagen.</p>
+        <div><div class="actions"><a class="btn primary" href="/viewer">Abrir el visor DICOM →</a></div></div>
+      </article>
+
+      <article class="step" id="st4">
+        <div class="n">4</div>
+        <h3>Generar un hospital ficticio y ver el dashboard</h3>
+        <p class="why">Crea unos 3.000 pacientes inventados con atenciones, diagnósticos y signos vitales, para ver los indicadores con datos abundantes.</p>
+        <div>
+          <p class="inside"><b>Qué pasa por dentro:</b> el dashboard no guarda nada propio: calcula en vivo los indicadores (espera, ocupación, reingresos) recorriendo las fichas FHIR.</p>
+          <div class="actions"><button class="btn primary" id="b4" type="button">Generar datos de demostración</button><a class="btn" href="/dashboard">Abrir el dashboard →</a><span class="msg" id="m4"></span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="mllp">
+    <div class="sec-head"><h2>Receptor HL7 en vivo (por la red)</h2></div>
+    <div class="card">
+      <p>En un hospital real, los sistemas no “pegan” mensajes en una web: los <b>envían por la red</b> a un puerto y esperan una respuesta (ACK). Este hub escucha en <b>127.0.0.1:2575</b> usando MLLP, el protocolo estándar para eso.</p>
+      <p class="inside"><b>Respuestas posibles:</b> <b>AA</b> = recibido y guardado · <b>AR</b> = mensaje inválido, no lo reenvíes · <b>AE</b> = falla interna, se puede reintentar.</p>
+      <div class="actions"><span class="chip" id="mllpState" style="white-space:normal">Comprobando…</span><label for="mllpSample" class="msg">Mensaje:</label><select id="mllpSample"></select><button class="btn primary" id="bm" type="button">Enviar por la red</button><span class="msg" id="mm"></span></div>
+      <pre id="mllpAck">La respuesta (ACK) aparecerá aquí.</pre>
+      <div class="tblwrap"><table class="mt"><thead><tr><th>Hora</th><th>Tipo</th><th>ID mensaje</th><th>Respuesta</th><th>Guardó</th></tr></thead><tbody id="mllpLog"><tr><td colspan="5">Aún no llegan mensajes.</td></tr></tbody></table></div>
+      <p class="inside"><b>Desde otra terminal</b> (con el servidor corriendo) puedes simular otro sistema:</p>
+      <pre>python -m app.mllp send samples/hl7/oru_r01.hl7</pre>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Los tres idiomas, en simple</h2></div>
+    <div class="gloss">
+      <div class="card"><h3>HL7 v2</h3><p>Mensajes de texto entre sistemas: “ingresó este paciente”, “este es el resultado”. Muy usado, pero difícil de leer.</p><code>PID|1||12345678||Pérez^Ana
+OBX|1|NM|2708-6||94|%</code></div>
+      <div class="card"><h3>FHIR</h3><p>El estándar moderno: fichas en JSON (paciente, atención, resultado) enlazadas entre sí. Fácil de usar desde una web o una app.</p><code>{ "resourceType": "Patient",
+  "name": [{ "family": "Pérez" }] }</code></div>
+      <div class="card"><h3>DICOM</h3><p>El formato de las imágenes médicas. El archivo trae la imagen y, pegados, los datos del paciente y del examen.</p><code>(0010,0010) PatientName
+(0008,0060) Modality  CT</code></div>
+    </div>
+  </section>
+
+  <section class="faq">
+    <div class="sec-head"><h2>Preguntas frecuentes</h2></div>
+    <details><summary>¿Son datos reales de pacientes?</summary><p>No. Todo es ficticio o son archivos de prueba públicos y anonimizados. No uses datos reales de pacientes en este proyecto.</p></details>
+    <details><summary>¿Sirve para diagnosticar?</summary><p>No. Es un proyecto educativo para aprender interoperabilidad: no es un dispositivo médico.</p></details>
+    <details><summary>¿Qué es “interoperabilidad”?</summary><p>Que sistemas distintos puedan intercambiar datos y entenderlos igual. Es lo que permite, por ejemplo, que el laboratorio y el sistema de imágenes hablen del mismo paciente.</p></details>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Hecho con</h2></div>
+    <div class="tech"><span>Python</span><span>FastAPI</span><span>SQLite</span><span>HL7 FHIR R4</span><span>HL7 v2</span><span>MLLP · TCP</span><span>DICOM · pydicom</span><span>JavaScript + SVG</span><span>pytest</span></div>
+  </section>
+
+  <footer>Hecho por <b>Rodri · Skizu</b> · Informática Biomédica. Proyecto educativo con datos ficticios; no es un dispositivo médico.</footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const nf = new Intl.NumberFormat('es-CL');
+  let samples = [];
+
+  function el(tag, props = {}, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) { if (k === 'text') n.textContent = v; else if (k === 'class') n.className = v; else n.setAttribute(k, v); }
+    n.append(...kids.filter(Boolean)); return n;
+  }
+  async function errText(r) { try { const j = await r.json(); return j.issue?.[0]?.diagnostics || j.detail || r.statusText; } catch { return r.statusText || `Error ${r.status}`; } }
+  function say(id, text, kind = '') { const m = $(id); m.textContent = text; m.className = 'msg ' + kind; }
+
+  async function refresh() {
+    try {
+      const s = await (await fetch('/hub/status')).json();
+      for (const b of document.querySelectorAll('#status [data-k]')) b.textContent = nf.format(s.counts[b.dataset.k] || 0);
+      $('#st1').classList.toggle('done', s.dicom_files > 0);
+      $('#st4').classList.toggle('done', s.demo > 0);
+    } catch { /* servidor apagado */ }
+  }
+
+  $('#b1').addEventListener('click', async (e) => {
+    const b = e.currentTarget; b.disabled = true; say('#m1', 'Cargando…');
+    try {
+      const r = await fetch('/dicom/samples', { method: 'POST' });
+      if (!r.ok) throw new Error(await errText(r));
+      const j = await r.json();
+      say('#m1', j.loaded ? `Listo: ${j.loaded} imágenes nuevas cargadas.` : 'Ya estaban cargadas.', 'ok');
+    } catch (err) { say('#m1', err.message, 'err'); }
+    b.disabled = false; refresh();
+  });
+
+  async function loadSamples() {
+    const j = await (await fetch('/hub/sample-hl7')).json();
+    samples = j.samples;
+    $('#sample').replaceChildren(...samples.map((s, i) => el('option', { value: i, text: s.title })));
+    if (samples.length) $('#hl7').value = samples[0].text;
+  }
+  $('#sample').addEventListener('change', (e) => { $('#hl7').value = samples[+e.target.value].text; });
+
+  $('#b2').addEventListener('click', async (e) => {
+    const b = e.currentTarget; b.disabled = true; say('#m2', 'Convirtiendo…');
+    try {
+      const r = await fetch('/hl7/convert', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: $('#hl7').value });
+      if (!r.ok) throw new Error(await errText(r));
+      const j = await r.json();
+      const names = { Patient: 'paciente', Encounter: 'atención', Observation: 'resultado', Condition: 'diagnóstico' };
+      $('#chips2').replaceChildren(...Object.entries(j.counts).map(([k, v]) => el('span', { class: 'chip', text: `${v} ${names[k] || k}` })));
+      const pat = j.bundle.entry.map((x) => x.resource).find((x) => x.resourceType === 'Patient');
+      $('#out2').textContent = JSON.stringify(pat, null, 2);
+      say('#m2', 'Guardado en el hub. Los contadores de arriba se actualizaron.', 'ok');
+      $('#st2').classList.add('done');
+    } catch (err) { say('#m2', err.message, 'err'); }
+    b.disabled = false; refresh();
+  });
+
+  $('#b4').addEventListener('click', async (e) => {
+    const b = e.currentTarget; b.disabled = true; say('#m4', 'Generando… tarda unos segundos.');
+    try {
+      const r = await fetch('/dashboard/seed', { method: 'POST' });
+      if (!r.ok) throw new Error(await errText(r));
+      say('#m4', 'Listo: hospital ficticio generado.', 'ok');
+    } catch (err) { say('#m4', err.message, 'err'); }
+    b.disabled = false; refresh();
+  });
+
+  $('#reset').addEventListener('click', async () => {
+    if (!confirm('Esto borra TODOS los datos del hub (también las imágenes cargadas) para empezar de cero. ¿Continuar?')) return;
+    await fetch('/hub/reset', { method: 'DELETE' });
+    for (const id of ['#m1', '#m2', '#m4']) say(id, '');
+    $('#st2').classList.remove('done'); $('#chips2').replaceChildren(); $('#out2').textContent = 'Aquí aparecerá el resultado.';
+    refresh();
+  });
+
+
+  // ---- Receptor MLLP ----
+  async function mllpStatus() {
+    try {
+      const s = await (await fetch('/mllp/status')).json();
+      const chip = $('#mllpState');
+      chip.textContent = s.running ? `Escuchando en ${s.host}:${s.port}` : 'Receptor apagado (en la demo en línea no se abren puertos; pruébalo en tu computador)';
+      const l = await (await fetch('/mllp/log')).json();
+      const rows = l.messages.map((m) => el('tr', {},
+        el('td', { text: (m.time || '').slice(11, 19) }), el('td', { text: m.type || '?' }), el('td', { text: m.control_id || '—' }),
+        el('td', { class: 'code-' + m.code, text: m.code }),
+        el('td', { text: m.counts ? Object.entries(m.counts).map(([k, v]) => v + ' ' + k).join(', ') : (m.detail || '') })));
+      $('#mllpLog').replaceChildren(...(rows.length ? rows : [el('tr', {}, el('td', { colspan: 5, text: 'Aún no llegan mensajes.' }))]));
+    } catch { $('#mllpState').textContent = 'Sin conexión'; }
+  }
+  $('#bm').addEventListener('click', async (e) => {
+    const b = e.currentTarget; b.disabled = true; say('#mm', 'Enviando…');
+    try {
+      const r = await fetch('/mllp/send-test', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: samples[+$('#mllpSample').value]?.text || '' });
+      if (!r.ok) throw new Error(await errText(r));
+      const j = await r.json();
+      $('#mllpAck').textContent = j.ack.replace(/\r/g, '\n');
+      say('#mm', j.code === 'AA' ? 'Aceptado (AA) y guardado.' : `Respuesta ${j.code}.`, j.code === 'AA' ? 'ok' : 'err');
+    } catch (err) { say('#mm', err.message, 'err'); }
+    b.disabled = false; refresh(); mllpStatus();
+  });
+  setInterval(mllpStatus, 3000); mllpStatus();
+
+  loadSamples().then(() => $('#mllpSample').replaceChildren(...samples.map((x, i) => el('option', { value: i, text: x.title })))); refresh();
+})();
+</script>
+</body>
+</html>

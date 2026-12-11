@@ -1,0 +1,10 @@
+services:
+  hub:
+    build: .
+    ports:
+      - "8000:8000"
+      - "127.0.0.1:2575:2575"   # MLLP solo accesible desde tu computador
+    volumes:
+      - hubdata:/data
+volumes:
+  hubdata:

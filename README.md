@@ -73,6 +73,8 @@ Para detenerlo: `Ctrl + C` en la terminal.
 
 ### 5. Prueba el flujo completo (3 minutos)
 
+**La forma más fácil:** abre http://127.0.0.1:8000 (página de inicio) y sigue los 4 pasos con sus botones. El recorrido completo, con qué decir en cada paso, está en [`GUIA_DE_PRUEBA.md`](GUIA_DE_PRUEBA.md). Si prefieres la terminal:
+
 Abre una **segunda terminal** (con el entorno activado) y ejecuta:
 
 ```bash
@@ -96,6 +98,37 @@ pytest -v
 ```
 
 ---
+
+## Receptor HL7 por la red (MLLP)
+
+Los sistemas hospitalarios no envían mensajes pegándolos en una web: los mandan por la red a un puerto y esperan una respuesta (ACK). El hub escucha en `127.0.0.1:2575`.
+
+Con el servidor corriendo, en **otra terminal** (con el entorno activado):
+
+```powershell
+python -m app.mllp send samples/hl7/oru_r01.hl7
+```
+
+Respuestas: `AA` = aceptado y guardado · `AR` = mensaje inválido (no reenviar) · `AE` = error interno (reintentar). También puedes probarlo con un botón en la página de inicio.
+Variables opcionales: `MLLP_ENABLED=0` (apagar), `MLLP_HOST`, `MLLP_PORT`. Por defecto solo escucha en tu computador (127.0.0.1).
+
+## Con Docker (opcional)
+
+Si tienes Docker Desktop, no necesitas instalar Python:
+
+```powershell
+docker compose up --build
+```
+
+Abre http://127.0.0.1:8000. Los datos se guardan en un volumen. En cada `git push`, GitHub Actions (`.github/workflows/ci.yml`) corre las pruebas y construye la imagen.
+
+## Demo en línea (Render, gratis)
+
+1. Sube el repositorio a GitHub (`git push`).
+2. En https://render.com entra con GitHub → **New → Blueprint** → elige este repositorio. Render lee `render.yaml` y lo despliega solo.
+3. En unos minutos tendrás un link público `https://clinical-interop-hub-xxxx.onrender.com`.
+
+En el plan gratis el servicio se duerme tras ~15 min sin uso (la primera visita tarda ~30 s) y los datos se borran al reiniciar: es solo una demo con datos ficticios. El receptor MLLP está apagado en línea porque Render solo expone HTTP.
 
 ## Dashboard clínico
 
@@ -150,16 +183,19 @@ clinical-interop-hub/
 ├── app/
 │   ├── main.py            API FHIR + endpoints DICOM (FastAPI y SQLite)
 │   ├── converter.py       Conversor HL7 v2 → FHIR
+│   ├── mllp.py            Receptor MLLP: recibe HL7 por la red (puerto 2575) y responde ACK
 │   ├── dicom_service.py   Lee DICOM, arma Patient/ImagingStudy, prepara la imagen
 │   ├── sample_dicom.py    Genera las imágenes DICOM ficticias
 │   ├── dashboard.py       Calcula los indicadores del dashboard
 │   ├── seed_demo.py       Genera un hospital ficticio (≈4 meses de datos)
 │   ├── static/dashboard.html Dashboard clínico (SVG, claro/oscuro)
-│   └── static/viewer.html Visor web (HTML + JavaScript, sin librerías externas)
+│   ├── static/home.html   Página de inicio con la guía de prueba
+│   ├── static/viewer.html Visor web (HTML + JavaScript, sin librerías externas)
+│   └── static/fonts/      Tipografías incluidas (Inter, Plus Jakarta Sans, JetBrains Mono)
 ├── samples/
 │   ├── hl7/               Mensajes HL7 v2 de ejemplo (ADT y ORU)
 │   └── dicom/             TC y radiografía ficticias (.dcm)
-├── tests/                 65 pruebas automáticas
+├── tests/                 82 pruebas automáticas
 ├── requirements.txt
 └── README.md
 ```
@@ -168,7 +204,11 @@ clinical-interop-hub/
 
 | Método y ruta | Qué hace |
 |---|---|
-| `GET /` · `GET /viewer` | Visor DICOM |
+| `GET /` | Página de inicio con la guía de prueba (4 pasos con botones) |
+| `GET /viewer` | Visor DICOM |
+| `POST /hl7/convert` | Convierte un mensaje HL7 pegado como texto y lo guarda |
+| `GET /hub/status` · `GET /hub/sample-hl7` | Contadores y mensajes HL7 de ejemplo (los usa la página de inicio) |
+| `DELETE /hub/reset` | Borra todos los datos y archivos DICOM para empezar de cero |
 | `POST /convert/hl7v2?store=true` | Convierte un mensaje HL7 v2 a FHIR y (opcional) lo guarda |
 | `POST /dicom/upload` | Recibe un `.dcm`, crea o reutiliza el Patient y el ImagingStudy |
 | `POST /dicom/samples` | Carga las imágenes de ejemplo |
@@ -201,6 +241,12 @@ clinical-interop-hub/
 - Para práctica hay bibliotecas públicas de ejemplo (por ejemplo la de OsiriX) y `pydicom` trae archivos de prueba: `python -c "from pydicom.data import get_testdata_file; print(get_testdata_file('CT_small.dcm'))"` muestra la ruta de uno.
 - El DICOM debe traer `PatientID`, `StudyInstanceUID`, `SeriesInstanceUID` y `SOPInstanceUID`.
 
+## Créditos de imágenes y tipografías
+
+- `samples/dicom/*.dcm` (TC de tórax de 16 cortes y radiografía): **generadas por este proyecto** (ficticias).
+- `samples/dicom/public/`: `CT_small.dcm`, `MR_small.dcm` y `examples_overlay.dcm`, archivos de prueba públicos y anonimizados de la librería [pydicom](https://github.com/pydicom/pydicom) (licencia MIT). Los nombres como "CompressedSamples^CT1" son de esos archivos.
+- Tipografías Inter, Plus Jakarta Sans y JetBrains Mono (licencia SIL Open Font License), incluidas en `app/static/fonts/` vía [Fontsource](https://fontsource.org).
+
 ## Limitaciones conocidas
 
 - Visor de **escala de grises** (las imágenes a color se convierten a gris). Sin 3D, sin reformateo multiplanar.
@@ -213,7 +259,7 @@ clinical-interop-hub/
 
 - Autenticación (OAuth2 / SMART on FHIR) y roles
 - Más recursos (DiagnosticReport con informe radiológico) y mensajes HL7 (ORM, SIU)
-- Docker y despliegue
+- Docker, CI y despliegue en línea
 - Panel de indicadores con los datos del hub (siguiente proyecto)
 
 ## Tecnologías

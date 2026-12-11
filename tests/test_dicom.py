@@ -209,17 +209,17 @@ def test_studies_listing_for_viewer(client, ct):
 def test_viewer_page_is_served(client):
     r = client.get("/viewer")
     assert r.status_code == 200 and "Visor DICOM" in r.text
-    assert client.get("/", follow_redirects=False).headers["location"] == "/viewer"
+    assert client.get("/").status_code == 200
 
 
 def test_load_samples_endpoint(client):
     r = client.post("/dicom/samples")
     assert r.status_code == 200
     first = r.json()
-    assert first["loaded"] == 17 and first["skipped"] == 0
+    assert first["loaded"] == 20 and first["skipped"] == 0
     again = client.post("/dicom/samples").json()
-    assert again == {"loaded": 0, "skipped": 17}
-    assert client.get("/ImagingStudy").json()["total"] == 2
+    assert again == {"loaded": 0, "skipped": 20}
+    assert client.get("/ImagingStudy").json()["total"] == 5   # 2 ficticios + 3 públicos de pydicom
 
 
 def test_deleting_study_removes_files_and_patient_is_protected(client, ct):

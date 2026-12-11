@@ -7,6 +7,7 @@ import tempfile
 _tmp = tempfile.TemporaryDirectory()
 os.environ["FHIR_DB"] = os.path.join(_tmp.name, "test_fhir.db")
 os.environ["DICOM_DIR"] = os.path.join(_tmp.name, "dicom")
+os.environ["MLLP_ENABLED"] = "0"      # los tests no abren puertos de red salvo los que lo pidan
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

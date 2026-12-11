@@ -4,23 +4,26 @@ Recursos: Patient, Encounter, Observation y Condition (datos ficticios).
 Incluye búsquedas, Patient/{id}/$everything, transacciones (Bundle) y un
 endpoint que convierte mensajes HL7 v2 a FHIR (ver converter.py).
 """
+import asyncio
 import json
 import os
 import sqlite3
 import uuid
-from contextlib import contextmanager
+from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime, timezone
 from typing import Any, Optional
 
 from pathlib import Path
 
 from fastapi import FastAPI, Query, Request, Response
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
 
 from datetime import datetime
 
 from . import dashboard as dash
 from . import dicom_service as dcm
+from . import mllp
 from . import seed_demo
 from .converter import HL7Error, hl7v2_to_fhir
 
@@ -29,11 +32,25 @@ STATIC_DIR = Path(__file__).parent / "static"
 DB_PATH = os.environ.get("FHIR_DB", "fhir.db")
 FHIR_JSON = "application/fhir+json"
 
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Al encender el servidor abre el receptor HL7 por red (MLLP); al apagarlo lo cierra."""
+    cfg = mllp.settings()
+    if cfg["enabled"]:
+        receiver.host, receiver.port = cfg["host"], cfg["port"]
+        await receiver.start()
+    yield
+    await receiver.stop()
+
+
 app = FastAPI(
-    title="Mini FHIR Server",
+    title="Clinical Interop Hub",
     description="API de interoperabilidad clínica basada en HL7 FHIR R4 (datos ficticios).",
-    version="2.0.0",
+    version="3.0.0",
+    lifespan=lifespan,
 )
+
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 RESOURCE_TYPES = {"Patient", "Encounter", "Observation", "Condition", "ImagingStudy"}
 # Orden de creación en transacciones: primero lo que los demás referencian.
@@ -409,9 +426,122 @@ def display_name(patient: dict) -> str:
     return f"{name.get('family', 'Sin nombre')}, {given}".strip(", ")
 
 
+SAMPLES_DIR = Path(__file__).resolve().parent.parent / "samples"
+HL7_SAMPLES = {
+    "adt_a01": "Ingreso de un paciente (ADT^A01)",
+    "oru_r01": "Resultados de laboratorio (ORU^R01)",
+}
+
+
 @app.get("/", include_in_schema=False)
 def home():
-    return RedirectResponse("/viewer")
+    return FileResponse(STATIC_DIR / "home.html", media_type="text/html")
+
+
+@app.get("/hub/status")
+def hub_status():
+    """Cuántos datos hay guardados: lo usa la página de inicio para mostrar el avance."""
+    with get_conn() as conn:
+        rows = conn.execute("SELECT resource_type, body FROM resources").fetchall()
+    counts = {t: 0 for t in sorted(RESOURCE_TYPES)}
+    demo = 0
+    for r in rows:
+        counts[r["resource_type"]] += 1
+        if '"synthetic"' in r["body"] and dash.is_synthetic(json.loads(r["body"])):
+            demo += 1
+    dicom_files = len(list(dcm.DICOM_DIR.glob("*.dcm"))) if dcm.DICOM_DIR.exists() else 0
+    return {"counts": counts, "total": len(rows), "demo": demo, "real": len(rows) - demo, "dicom_files": dicom_files}
+
+
+@app.get("/hub/sample-hl7")
+def hub_sample_hl7():
+    """Mensajes HL7 de ejemplo para probar el conversor desde la página de inicio."""
+    out = []
+    for key, title in HL7_SAMPLES.items():
+        path = SAMPLES_DIR / "hl7" / f"{key}.hl7"
+        if path.exists():
+            out.append({"key": key, "title": title, "text": path.read_text(encoding="utf-8").strip()})
+    return {"samples": out}
+
+
+def ingest_hl7(text: str) -> dict:
+    """Convierte un mensaje HL7 v2 a FHIR y lo guarda (todo o nada). Lo usan la API y el receptor MLLP."""
+    bundle = hl7v2_to_fhir(text.strip())                    # lanza HL7Error si el mensaje no sirve
+    with get_conn() as conn:
+        result = process_transaction(conn, bundle)
+    counts: dict[str, int] = {}
+    patient_id = None
+    for entry in result.get("entry", []):
+        location = entry.get("response", {}).get("location", "")
+        kind = location.split("/")[0]
+        counts[kind] = counts.get(kind, 0) + 1
+        if kind == "Patient" and patient_id is None:
+            patient_id = location.split("/")[1]
+    return {"bundle": bundle, "counts": counts, "patientId": patient_id}
+
+
+def mllp_handler(text: str) -> dict:
+    """Adaptador para el receptor de red: los errores de validación se convierten en rechazo (AR)."""
+    try:
+        return ingest_hl7(text)
+    except FhirError as error:
+        raise ValueError(error.message)
+
+
+receiver = mllp.Receiver(mllp_handler)
+
+
+@app.post("/hl7/convert")
+async def hl7_convert(request: Request):
+    """Recibe un mensaje HL7 v2 (texto), lo convierte a FHIR y lo guarda (todo o nada)."""
+    text = (await request.body()).decode("utf-8", errors="replace").strip()
+    if not text:
+        raise FhirError(400, "invalid", "Pega un mensaje HL7 (debe empezar con MSH|)")
+    try:
+        return ingest_hl7(text)
+    except HL7Error as error:
+        raise FhirError(400, "invalid", f"Mensaje HL7 no válido: {error}")
+
+
+@app.get("/mllp/status")
+def mllp_status():
+    """Estado del receptor HL7 por red: si escucha, en qué puerto y cuántos mensajes llevó."""
+    return {"enabled": mllp.settings()["enabled"], **receiver.status()}
+
+
+@app.get("/mllp/log")
+def mllp_log():
+    """Últimos mensajes recibidos por red (el más reciente primero)."""
+    return {"messages": list(receiver.log)}
+
+
+@app.post("/mllp/send-test")
+async def mllp_send_test(request: Request):
+    """Envía un mensaje al propio receptor por la red, como lo haría un sistema externo."""
+    text = (await request.body()).decode("utf-8", errors="replace").strip()
+    if not text:
+        raise FhirError(400, "invalid", "Falta el mensaje HL7")
+    if not receiver.running:
+        raise FhirError(503, "transient", receiver.error or "El receptor MLLP no está activo")
+    host = "127.0.0.1" if receiver.host in ("0.0.0.0", "::") else receiver.host
+    try:
+        ack = await asyncio.to_thread(mllp.send_message, host, receiver.port, text)
+    except mllp.MLLPError as error:
+        raise FhirError(502, "transient", str(error))
+    return {"ack": ack.replace("\r", "\n"), "code": mllp.ack_code(ack), "port": receiver.port}
+
+
+@app.delete("/hub/reset")
+def hub_reset():
+    """Borra TODO (datos y archivos DICOM) para empezar la demo de cero."""
+    with get_conn() as conn:
+        removed = conn.execute("DELETE FROM resources").rowcount
+    files = 0
+    if dcm.DICOM_DIR.exists():
+        for f in dcm.DICOM_DIR.glob("*.dcm"):
+            f.unlink()
+            files += 1
+    return {"removed": removed, "files": files}
 
 
 @app.get("/viewer", include_in_schema=False)
@@ -437,8 +567,8 @@ async def dicom_upload(request: Request):
 @app.post("/dicom/samples")
 def dicom_samples():
     """Carga las imágenes de ejemplo de samples/dicom/ (para probar el visor con un clic)."""
-    folder = Path(__file__).resolve().parent.parent / "samples" / "dicom"
-    files = sorted(folder.glob("*.dcm"))
+    folder = SAMPLES_DIR / "dicom"
+    files = sorted(folder.rglob("*.dcm"))
     if not files:
         raise FhirError(404, "not-found", "No hay ejemplos. Ejecuta: python -m app.sample_dicom")
     loaded = skipped = 0

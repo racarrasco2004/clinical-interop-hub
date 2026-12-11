@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: clinical-interop-hub
+    runtime: docker
+    plan: free
+    healthCheckPath: /hub/status
+    envVars:
+      - key: MLLP_ENABLED
+        value: "0"
+      - key: FHIR_DB
+        value: /tmp/fhir.db
+      - key: DICOM_DIR
+        value: /tmp/dicom_files

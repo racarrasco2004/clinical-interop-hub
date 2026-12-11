@@ -4,46 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard clínico · Clinical Interop Hub</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%237a4dff%22/%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23ff4fa3%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff8a3d%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M24%203l18%2010.5v21L24%2045%206%2034.5v-21z%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M10%2025h8l3-9%205%2016%204-11%202%204h6%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/fonts.css">
 <style>
   :root {
     color-scheme: light;
-    --page: #f9f9f7; --surface: #fcfcfb;
-    --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
-    --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11, 11, 11, .10); --wash: rgba(11, 11, 11, .05);
-    --c1: #2a78d6; --c2: #eb6834; --c3: #1baf7a;           /* categóricos 1-3: urgencia, ambulatorio, hospitalización */
-    --ord-1: #86b6ef; --ord-2: #5598e7; --ord-3: #2a78d6; --ord-4: #1c5cab; --ord-5: #104281;   /* rampa ordinal (edad) */
-    --seq-0: #e1e0d9; --seq-1: #cde2fb; --seq-2: #86b6ef; --seq-3: #3987e5; --seq-4: #1c5cab; --seq-5: #0d366b;
-    --meter-track: #cde2fb;
+    --page: #f4f1ff; --surface: #fdfbff;
+    --ink: #15112e; --ink2: #55507a; --muted: #8a85ad;
+    --grid: #e6e1f7; --axis: #cfc8ea; --ring: rgba(60, 30, 140, .14); --wash: rgba(90, 50, 200, .07);
+    --c1: #7a4dff; --c2: #e8590c; --c3: #0c9a8f;
+    --ord-1: #b49cff; --ord-2: #9170ff; --ord-3: #7048f0; --ord-4: #5026c8; --ord-5: #33178f;
+    --seq-0: #ece9f5; --seq-1: #e4dcff; --seq-2: #c4b0ff; --seq-3: #9170ff; --seq-4: #6a3fe0; --seq-5: #2f1480;
+    --meter-track: #e4dcff;
     --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
     --delta-good: #006300; --delta-bad: #b32d2d;
-    --accent: #2a78d6; --accent-ink: #ffffff;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --accent: #6a3df0; --accent-ink: #ffffff;
+    font-family: var(--font-body);
   }
   @media (prefers-color-scheme: dark) {
     :root:where(:not([data-theme="light"])) {
       color-scheme: dark;
-      --page: #0d0d0d; --surface: #1a1a19;
-      --ink: #f0efec; --ink2: #c3c2b7; --muted: #898781;
-      --grid: #2c2c2a; --axis: #383835; --ring: rgba(255, 255, 255, .10); --wash: rgba(255, 255, 255, .06);
-      --c1: #3987e5; --c2: #d95926; --c3: #199e70;
-      --ord-1: #184f95; --ord-2: #256abf; --ord-3: #3987e5; --ord-4: #6da7ec; --ord-5: #9ec5f4;
-      --seq-0: #2c2c2a; --seq-1: #0d366b; --seq-2: #184f95; --seq-3: #2a78d6; --seq-4: #6da7ec; --seq-5: #9ec5f4;
-      --meter-track: #0d366b;
+      --page: #0b0c1d; --surface: #14162b;
+      --ink: #efedff; --ink2: #bab7dc; --muted: #8683b0;
+      --grid: #262a4c; --axis: #363b68; --ring: rgba(255, 255, 255, .10); --wash: rgba(160, 140, 255, .10);
+      --c1: #7a4dff; --c2: #e8590c; --c3: #0c9a8f;
+      --ord-1: #4a38b0; --ord-2: #6446df; --ord-3: #8260ff; --ord-4: #a98fff; --ord-5: #cfc2ff;
+      --seq-0: #232748; --seq-1: #2d2470; --seq-2: #4a38b0; --seq-3: #7a55f0; --seq-4: #a98fff; --seq-5: #d6cbff;
+      --meter-track: #2d2470;
       --delta-good: #0ca30c; --delta-bad: #f08080;
-      --accent: #3987e5; --accent-ink: #ffffff;
+      --accent: #9b7bff; --accent-ink: #12082e;
     }
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --page: #0d0d0d; --surface: #1a1a19;
-    --ink: #f0efec; --ink2: #c3c2b7; --muted: #898781;
-    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255, 255, 255, .10); --wash: rgba(255, 255, 255, .06);
-    --c1: #3987e5; --c2: #d95926; --c3: #199e70;
-    --ord-1: #184f95; --ord-2: #256abf; --ord-3: #3987e5; --ord-4: #6da7ec; --ord-5: #9ec5f4;
-    --seq-0: #2c2c2a; --seq-1: #0d366b; --seq-2: #184f95; --seq-3: #2a78d6; --seq-4: #6da7ec; --seq-5: #9ec5f4;
-    --meter-track: #0d366b;
-    --delta-good: #0ca30c; --delta-bad: #f08080;
-    --accent: #3987e5; --accent-ink: #ffffff;
+    --page: #0b0c1d; --surface: #14162b;
+      --ink: #efedff; --ink2: #bab7dc; --muted: #8683b0;
+      --grid: #262a4c; --axis: #363b68; --ring: rgba(255, 255, 255, .10); --wash: rgba(160, 140, 255, .10);
+      --c1: #7a4dff; --c2: #e8590c; --c3: #0c9a8f;
+      --ord-1: #4a38b0; --ord-2: #6446df; --ord-3: #8260ff; --ord-4: #a98fff; --ord-5: #cfc2ff;
+      --seq-0: #232748; --seq-1: #2d2470; --seq-2: #4a38b0; --seq-3: #7a55f0; --seq-4: #a98fff; --seq-5: #d6cbff;
+      --meter-track: #2d2470;
+      --delta-good: #0ca30c; --delta-bad: #f08080;
+      --accent: #9b7bff; --accent-ink: #12082e;
   }
 
   * { box-sizing: border-box; }
@@ -52,11 +54,29 @@
   button, input, select { font: inherit; color: inherit; }
   button { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  body { background: radial-gradient(900px 420px at 88% -140px, rgba(122,77,255,.20), transparent 70%), radial-gradient(700px 380px at -5% -120px, rgba(255,79,163,.13), transparent 70%), var(--page); background-repeat: no-repeat; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 4px; z-index: 20; background: linear-gradient(90deg, #7a4dff, #ff4fa3 55%, #ff8a3d); }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand .logo { flex: none; filter: drop-shadow(0 4px 10px rgba(122,77,255,.35)); }
+  .word { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); font-weight: 600; }
+  .word b { background: linear-gradient(90deg, var(--c1), #ff4fa3); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .btn.primary { background: linear-gradient(135deg, #6a3df0, #c2338a); border-color: transparent; color: #fff; }
+  .btn.primary:hover:not(:disabled) { background: linear-gradient(135deg, #6a3df0, #c2338a); }
+  .tile.hero { position: relative; overflow: hidden; }
+  .tile.hero::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(var(--c1), #ff4fa3, #ff8a3d); }
+  .tile.hero .value { background: linear-gradient(120deg, var(--ink) 35%, var(--c1)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .made { color: var(--ink2); font-size: 12px; margin: 4px 0 20px; }
+  .made b { color: var(--ink); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   .wrap { max-width: 1280px; margin: 0 auto; padding: 16px; }
   header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-  h1 { font-size: 20px; margin: 0; letter-spacing: -.01em; }
+  h1 { font-family: var(--font-head); font-size: 22px; font-weight: 800; margin: 0; letter-spacing: -.015em; }
+  h2, .tile .value { font-family: var(--font-head); }
+  .tile .value { font-variant-numeric: tabular-nums; }
+  .hint2 { color: var(--ink2); font-size: 12px; line-height: 1.4; margin-bottom: 2px; }
+  .how { color: var(--ink2); font-size: 13px; margin: 0 0 12px; }
   .sub { color: var(--ink2); font-size: 13px; }
   nav { display: flex; align-items: center; gap: 16px; font-size: 13px; }
 
@@ -166,11 +186,15 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <div>
-      <h1>Dashboard clínico</h1>
-      <div class="sub">Clinical Interop Hub · indicadores calculados en vivo desde los recursos FHIR</div>
+    <div class="brand"><svg class="logo" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a4dff"/><stop offset=".6" stop-color="#ff4fa3"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="url(#hg)"/><path d="M10 25h8l3-9 5 16 4-11 2 4h6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <div class="word">Clinical <b>Interop Hub</b></div>
+        <h1>Dashboard clínico</h1>
+        <div class="sub">Indicadores calculados en vivo desde los recursos FHIR</div>
+      </div>
     </div>
     <nav>
+      <a href="/">Inicio</a>
       <a href="/viewer">Visor DICOM</a>
       <a href="/docs" target="_blank" rel="noopener">API (Swagger)</a>
       <button class="btn" id="themeBtn" type="button" aria-label="Cambiar tema de color">Tema: auto</button>
@@ -205,6 +229,7 @@
   </section>
 
   <main id="content" hidden>
+    <p class="how">Cada tarjeta responde una pregunta sobre el hospital. Pasa el mouse sobre los gráficos para ver el detalle, o usa “Ver tabla” para leer los números.</p>
     <section class="kpis" id="kpis" aria-label="Indicadores principales"></section>
 
     <section class="grid">
@@ -267,6 +292,7 @@
       </ul>
     </details>
     <footer id="footer"></footer>
+    <div class="made">Hecho por <b>Rodri · Skizu</b> · Informática Biomédica</div>
   </main>
 </div>
 <div id="tip" hidden role="presentation"></div>
@@ -526,6 +552,9 @@
       el('div', { class: 'note', text: w.p90 == null ? '' : `P90 ${fmt0(w.p90)} min · ${fmt0(w.within60)} % atendidos en ≤ 60 min` }));
     const tRe = tile('Reingreso a 30 días', k.readmission.value == null ? '—' : fmt1(k.readmission.value), '%', deltaNode(k.readmission.delta_pp, { pp: true }));
     const tCrit = tile('Alertas críticas', fmt0(k.critical.value), 'en el período', el('div', { class: 'note', text: `${d.alerts.length ? 'Últimas en la tabla de abajo' : 'Sin alertas en los últimos 7 días'}` }));
+    const HINTS = ['Cuántas personas fueron atendidas.', 'Qué parte de las camas está ocupada.', 'Cuántos días se queda, en promedio, un paciente hospitalizado.',
+      'Cuánto espera alguien antes de ser atendido. La mitad espera menos que esto.', 'De los pacientes dados de alta, cuántos vuelven a hospitalizarse en 30 días.', 'Signos vitales en nivel crítico, como una saturación muy baja.'];
+    [hero, tOcc, tStay, tWait, tRe, tCrit].forEach((t, i) => t.querySelector('.label').after(el('div', { class: 'hint2', text: HINTS[i] })));
     box.replaceChildren(hero, tOcc, tStay, tWait, tRe, tCrit);
     sparkline(spark, d.daily.EMER.map((v, i) => v + d.daily.AMB[i] + d.daily.IMP[i]));
   }
